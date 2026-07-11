@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ClearHear</string>
+    <string name="app_tagline">Relay your phone\'s microphone to your Bluetooth headphones.</string>
+
+    <string name="action_start_listening">Start listening</string>
+    <string name="action_stop_listening">Stop listening</string>
+    <string name="action_stop">Stop</string>
+
+    <string name="status_idle">Not running</string>
+    <string name="status_running">Relaying microphone to %1$s</string>
+
+    <string name="label_volume">Volume: %1$d%%</string>
+    <string name="hint_volume" formatted="false">Boost above 100% for quiet or distant speakers. Your headphone volume buttons also work.</string>
+
+    <string name="label_voice_boost">Voice boost</string>
+    <string name="hint_voice_boost">Isolates speech from background noise using noise suppression, a speech-frequency boost, and a noise gate.</string>
+
+    <string name="hint_latency">Tip: place the phone close to the person or speaker you want to hear. Bluetooth adds a small delay (~0.1–0.3 s), which is normal.</string>
+
+    <string name="error_no_headphones">Connect your Bluetooth headphones first, then press start.</string>
+    <string name="error_disconnected">Headphones disconnected — relay stopped to prevent feedback.</string>
+    <string name="error_mic_permission">Microphone permission is required to relay audio.</string>
+
+    <string name="notif_channel">Audio relay</string>
+    <string name="notif_relaying">Relaying microphone to %1$s</string>
+    <string name="notif_no_device">No headphones connected</string>
+    <string name="device_generic">headphones</string>
+</resources>
