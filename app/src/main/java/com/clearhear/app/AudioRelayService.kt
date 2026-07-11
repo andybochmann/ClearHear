@@ -76,7 +76,11 @@ class AudioRelayService : Service() {
         engine.start(device) { errorMessage ->
             mainHandler.post { stopRelay(errorMessage) }
         }
-        RelayController.state.value = RelayState(isRunning = true, outputDevice = deviceName)
+        RelayController.state.value = RelayState(
+            isRunning = true,
+            outputDevice = deviceName,
+            outputType = outputType(device),
+        )
         registerDeviceCallback()
         RelayTileService.requestUpdate(this)
     }
@@ -130,6 +134,12 @@ class AudioRelayService : Service() {
             devices.firstOrNull { it.type == type }?.let { return it }
         }
         return null
+    }
+
+    private fun outputType(device: AudioDeviceInfo): OutputType = when (device.type) {
+        AudioDeviceInfo.TYPE_BLE_HEADSET -> OutputType.LE_AUDIO
+        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> OutputType.A2DP
+        else -> OutputType.WIRED
     }
 
     private fun deviceLabel(device: AudioDeviceInfo): String {

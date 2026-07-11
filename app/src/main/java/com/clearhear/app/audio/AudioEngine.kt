@@ -69,8 +69,9 @@ class AudioEngine {
         var agc: AutomaticGainControl? = null
 
         try {
+            // VOICE_RECOGNITION gets a low-latency, lightly-processed capture path.
             record = AudioRecord.Builder()
-                .setAudioSource(MediaRecorder.AudioSource.MIC)
+                .setAudioSource(MediaRecorder.AudioSource.VOICE_RECOGNITION)
                 .setAudioFormat(
                     AudioFormat.Builder()
                         .setSampleRate(sampleRate)
@@ -108,7 +109,10 @@ class AudioEngine {
                         .build()
                 )
                 .setTransferMode(AudioTrack.MODE_STREAM)
-                .setBufferSizeInBytes(trackMinBuf * 2)
+                // The track buffer bounds output latency: keep it at the minimum.
+                // (The record buffer stays oversized — that only guards against
+                // overruns and adds no delay.)
+                .setBufferSizeInBytes(trackMinBuf)
                 .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
                 .build()
 
@@ -119,10 +123,12 @@ class AudioEngine {
             track.preferredDevice = outputDevice
 
             val highPass = Biquad.highPass(sampleRate, 140f, 0.707f)
-            val presence = Biquad.peaking(sampleRate, 3000f, 0.9f, 6f)
+            var presenceDb = RelayController.presenceBoostDb.value
+            var presence = Biquad.peaking(sampleRate, 3000f, 0.9f, presenceDb)
             val gate = NoiseGate(sampleRate)
+            gate.thresholdDb = RelayController.gateThresholdDb.value
 
-            val frame = ShortArray(960) // 20 ms at 48 kHz
+            val frame = ShortArray(480) // 10 ms at 48 kHz
             var effectsOn = false
             noiseSuppressor?.enabled = false
             agc?.enabled = false
@@ -148,6 +154,12 @@ class AudioEngine {
                     highPass.reset()
                     presence.reset()
                     gate.reset()
+                }
+                gate.thresholdDb = RelayController.gateThresholdDb.value
+                val newPresenceDb = RelayController.presenceBoostDb.value
+                if (newPresenceDb != presenceDb) {
+                    presenceDb = newPresenceDb
+                    presence = Biquad.peaking(sampleRate, 3000f, 0.9f, presenceDb)
                 }
                 val gain = RelayController.gain.value
 

@@ -75,7 +75,13 @@ class NoiseGate(sampleRate: Int) {
     private val attackCoeff = exp(-1f / (0.005f * sampleRate))   // 5 ms envelope attack
     private val releaseCoeff = exp(-1f / (0.120f * sampleRate))  // 120 ms envelope release
     private val gainSmooth = 1f - exp(-1f / (0.020f * sampleRate)) // ~20 ms gain smoothing
-    private val threshold = 0.008f                                // ~ -42 dBFS
+
+    var thresholdDb: Float = -42f
+        set(value) {
+            field = value
+            thresholdLinear = 10f.pow(value / 20f)
+        }
+    private var thresholdLinear = 10f.pow(-42f / 20f)
 
     private var envelope = 0f
     private var gateGain = 1f
@@ -87,10 +93,10 @@ class NoiseGate(sampleRate: Int) {
         } else {
             releaseCoeff * envelope + (1f - releaseCoeff) * level
         }
-        val target = if (envelope >= threshold) {
+        val target = if (envelope >= thresholdLinear) {
             1f
         } else {
-            val ratio = envelope / threshold
+            val ratio = envelope / thresholdLinear
             ratio * ratio // ~2:1 expansion below threshold
         }
         gateGain += gainSmooth * (target - gateGain)

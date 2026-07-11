@@ -8,8 +8,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 data class RelayState(
     val isRunning: Boolean = false,
     val outputDevice: String? = null,
+    val outputType: OutputType? = null,
     val message: String? = null,
 )
+
+/** How the audio is leaving the phone — determines how much latency the link adds. */
+enum class OutputType {
+    LE_AUDIO,   // low latency
+    A2DP,       // classic Bluetooth, adds ~100-200 ms
+    WIRED,      // wired or USB, near-zero link latency
+}
 
 /**
  * Shared state between the UI and the audio service.
@@ -23,6 +31,12 @@ object RelayController {
 
     /** When true, speech-enhancement processing is applied. */
     val voiceBoost = MutableStateFlow(false)
+
+    /** Noise-gate threshold in dBFS; higher mutes more background noise. */
+    val gateThresholdDb = MutableStateFlow(-42f)
+
+    /** Presence EQ boost (dB) applied around 3 kHz for speech clarity. */
+    val presenceBoostDb = MutableStateFlow(6f)
 
     val state = MutableStateFlow(RelayState())
 }

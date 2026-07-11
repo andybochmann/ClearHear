@@ -113,6 +113,8 @@ private fun MainScreen() {
     val state by RelayController.state.collectAsStateWithLifecycle()
     val gain by RelayController.gain.collectAsStateWithLifecycle()
     val voiceBoost by RelayController.voiceBoost.collectAsStateWithLifecycle()
+    val gateThresholdDb by RelayController.gateThresholdDb.collectAsStateWithLifecycle()
+    val presenceBoostDb by RelayController.presenceBoostDb.collectAsStateWithLifecycle()
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -190,6 +192,7 @@ private fun MainScreen() {
                 Slider(
                     value = gain,
                     onValueChange = { RelayController.gain.value = it },
+                    onValueChangeFinished = { Prefs.save(context) },
                     valueRange = 0f..4f,
                 )
                 Text(
@@ -220,8 +223,52 @@ private fun MainScreen() {
                     }
                     Switch(
                         checked = voiceBoost,
-                        onCheckedChange = { RelayController.voiceBoost.value = it },
+                        onCheckedChange = {
+                            RelayController.voiceBoost.value = it
+                            Prefs.save(context)
+                        },
                     )
+                }
+                if (voiceBoost) {
+                    Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
+                        Text(
+                            text = stringResource(R.string.label_advanced),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = stringResource(R.string.label_gate, gateThresholdDb.roundToInt()),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        Slider(
+                            value = gateThresholdDb,
+                            onValueChange = { RelayController.gateThresholdDb.value = it },
+                            onValueChangeFinished = { Prefs.save(context) },
+                            valueRange = -70f..-20f,
+                        )
+                        Text(
+                            text = stringResource(R.string.hint_gate),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = stringResource(R.string.label_eq, presenceBoostDb.roundToInt()),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        Slider(
+                            value = presenceBoostDb,
+                            onValueChange = { RelayController.presenceBoostDb.value = it },
+                            onValueChangeFinished = { Prefs.save(context) },
+                            valueRange = 0f..12f,
+                        )
+                        Text(
+                            text = stringResource(R.string.hint_eq),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
 
@@ -245,6 +292,28 @@ private fun StatusCard(state: RelayState) {
                 },
                 style = MaterialTheme.typography.titleSmall,
             )
+            state.outputType?.takeIf { state.isRunning }?.let { type ->
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = stringResource(
+                        when (type) {
+                            OutputType.LE_AUDIO -> R.string.output_le_audio
+                            OutputType.A2DP -> R.string.output_a2dp
+                            OutputType.WIRED -> R.string.output_wired
+                        }
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (type == OutputType.A2DP) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(R.string.hint_a2dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             state.message?.let {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(

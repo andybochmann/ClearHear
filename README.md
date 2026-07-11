@@ -11,8 +11,10 @@ Built for and tested against a Pixel 10 Pro + Pixel Buds Pro 2, but works on any
 - **Voice boost** — one switch that isolates speech from background noise:
   - hardware noise suppression + automatic gain control (Pixel devices have good implementations of both),
   - a 140 Hz high-pass filter to cut room rumble and HVAC noise,
-  - a +6 dB presence boost around 3 kHz for speech intelligibility,
-  - a noise gate that mutes steady background noise between words.
+  - an adjustable presence boost around 3 kHz for speech intelligibility,
+  - a noise gate with adjustable threshold that mutes steady background noise between words.
+- **Low-latency tuned** — 10 ms processing frames, minimum-size output buffer, and the low-latency `VOICE_RECOGNITION` capture path. The status card shows whether your headphones are on LE Audio (low latency) or classic A2DP (adds ~0.1–0.2 s — enable LE Audio for the device in Bluetooth settings if supported).
+- **Settings persist** — volume, voice boost, and advanced tuning survive app restarts.
 - **Runs in your pocket** — a foreground service keeps the relay alive with the screen off; stop it from the notification.
 - **Quick Settings tile** — add ClearHear to the notification-shade quick settings to start/stop without opening the app (starting opens the app briefly, since Android only allows mic capture to begin in the foreground).
 - **Feedback protection** — the relay refuses to start without headphones connected and stops automatically if they disconnect, so audio never loops through the phone speaker.
@@ -34,7 +36,7 @@ All APKs are signed with a debug key — fine for personal use, but replace the 
 
 Notes:
 
-- Bluetooth adds roughly 0.1–0.3 s of latency (LE Audio is at the lower end). You'll notice a slight lip-sync offset when watching the speaker; it's inherent to Bluetooth audio.
+- Bluetooth adds roughly 0.1–0.3 s of latency; LE Audio is far lower than classic A2DP. Check the status card while relaying — if it says A2DP, try enabling LE Audio for your headphones in the phone's Bluetooth device settings. Some lip-sync offset when watching the speaker is inherent to Bluetooth audio.
 - Keep the phone's microphone unobstructed (don't leave it face-down on soft material).
 - The relay uses the *media* audio stream, so headphone volume controls work normally.
 

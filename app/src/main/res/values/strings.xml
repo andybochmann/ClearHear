@@ -29,4 +29,15 @@
 
     <string name="tile_on">Relaying</string>
     <string name="tile_off">Off</string>
+
+    <string name="output_le_audio">LE Audio connection — low latency</string>
+    <string name="output_a2dp">Classic Bluetooth (A2DP) connection</string>
+    <string name="output_wired">Wired/USB connection — minimal latency</string>
+    <string name="hint_a2dp">A2DP adds ~0.1–0.2 s of delay. If your headphones support LE Audio, enable it for this device in the phone\'s Bluetooth settings to reduce it.</string>
+
+    <string name="label_advanced">Advanced tuning</string>
+    <string name="label_gate">Noise gate threshold: %1$d dB</string>
+    <string name="hint_gate">Raise to mute more background noise; lower if quiet speech gets cut off.</string>
+    <string name="label_eq">Speech emphasis: +%1$d dB</string>
+    <string name="hint_eq">Boosts the 3 kHz clarity band. Higher cuts through noise but sounds harsher.</string>
 </resources>
