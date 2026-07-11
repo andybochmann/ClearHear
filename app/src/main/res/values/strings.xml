@@ -26,4 +26,7 @@
     <string name="notif_relaying">Relaying microphone to %1$s</string>
     <string name="notif_no_device">No headphones connected</string>
     <string name="device_generic">headphones</string>
+
+    <string name="tile_on">Relaying</string>
+    <string name="tile_off">Off</string>
 </resources>

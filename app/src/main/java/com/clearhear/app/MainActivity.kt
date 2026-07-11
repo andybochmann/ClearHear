@@ -46,8 +46,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
 
 class MainActivity : ComponentActivity() {
+
+    companion object {
+        /** Sent by the Quick Settings tile: start relaying as soon as the app opens. */
+        const val ACTION_AUTO_START = "com.clearhear.app.AUTO_START"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (intent?.action == ACTION_AUTO_START && hasAllPermissions(this)) {
+            startRelay(this)
+        }
         setContent {
             ClearHearTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
@@ -80,6 +89,11 @@ private fun requiredPermissions(): Array<String> {
     }
     return permissions.toTypedArray()
 }
+
+private fun hasAllPermissions(context: Context): Boolean =
+    requiredPermissions().all {
+        ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+    }
 
 private fun startRelay(context: Context) {
     context.startForegroundService(

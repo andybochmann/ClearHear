@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -38,3 +38,18 @@ jobs:
         with:
           name: clearhear-release-apk
           path: app/build/outputs/apk/release/app-release.apk
+
+      - name: Rename APK for release
+        run: cp app/build/outputs/apk/release/app-release.apk clearhear.apk
+
+      - name: Publish GitHub release with APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: ClearHear build ${{ github.run_number }}
+          body: |
+            Automated build of `${{ github.ref_name }}` at ${{ github.sha }}.
+
+            On your phone, download **clearhear.apk** below and open it to install
+            (allow "install unknown apps" if prompted).
+          files: clearhear.apk

@@ -78,6 +78,7 @@ class AudioRelayService : Service() {
         }
         RelayController.state.value = RelayState(isRunning = true, outputDevice = deviceName)
         registerDeviceCallback()
+        RelayTileService.requestUpdate(this)
     }
 
     /**
@@ -90,6 +91,7 @@ class AudioRelayService : Service() {
         engine.stop()
         currentDeviceId = null
         RelayController.state.value = RelayState(isRunning = false, message = message)
+        RelayTileService.requestUpdate(this)
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -175,6 +177,7 @@ class AudioRelayService : Service() {
         engine.stop()
         if (RelayController.state.value.isRunning) {
             RelayController.state.value = RelayState(isRunning = false)
+            RelayTileService.requestUpdate(this)
         }
         super.onDestroy()
     }

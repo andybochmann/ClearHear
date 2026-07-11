@@ -14,13 +14,16 @@ Built for and tested against a Pixel 10 Pro + Pixel Buds Pro 2, but works on any
   - a +6 dB presence boost around 3 kHz for speech intelligibility,
   - a noise gate that mutes steady background noise between words.
 - **Runs in your pocket** — a foreground service keeps the relay alive with the screen off; stop it from the notification.
+- **Quick Settings tile** — add ClearHear to the notification-shade quick settings to start/stop without opening the app (starting opens the app briefly, since Android only allows mic capture to begin in the foreground).
 - **Feedback protection** — the relay refuses to start without headphones connected and stops automatically if they disconnect, so audio never loops through the phone speaker.
 
 ## Installing
 
-Every push builds APKs via GitHub Actions. Grab the latest from the **Actions** tab → newest **Build APK** run → **Artifacts** → `clearhear-release-apk` (or `clearhear-debug-apk`), unzip it, and sideload it on your phone (you'll need to allow "install unknown apps" for your browser or file manager).
+Every push builds the app via GitHub Actions and publishes the APK to the [**Releases**](../../releases) page — on your phone, open the latest release, download `clearhear.apk`, and install it (allow "install unknown apps" if prompted).
 
-Both APKs are signed with a debug key — fine for personal use, but replace the signing config in `app/build.gradle.kts` before any wider distribution.
+Debug and release APKs are also available as workflow artifacts under the **Actions** tab (those require a GitHub login and expire after 90 days).
+
+All APKs are signed with a debug key — fine for personal use, but replace the signing config in `app/build.gradle.kts` before any wider distribution.
 
 ## Using it
 
